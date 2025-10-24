@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Controle de Produtos</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f8;
+        }
+        header {
+            background-color: #052950;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+        nav {
+            background-color: #011224;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        nav button {
+            background: none;
+            border: none;
+            color: white;
+            padding: 14px 20px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        nav button:hover {
+            background-color: #072f5d;
+        }
+        #dataAtual {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin: 15px 0;
+        }
+        main {
+            margin: 20px;
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+        }
+        form {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        input, select, button {
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        input[type="text"], input[type="number"], input[type="date"], select {
+            flex: 1;
+            min-width: 180px;
+        }
+        button {
+            background-color: #02264d;
+            color: white;
+            cursor: pointer;
+            border: none;
+        }
+        button:hover {
+            background-color: #0c458376;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table th, table td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        table th {
+            background-color: #0a315a;
+            color: white;
+        }
+        .alerta {
+            background-color: #fff4cc;
+        }
+        .vencido {
+            background-color: #ffcccc;
+            color: red;
+            font-weight: bold;
+        }
+        #aviso {
+            display: none;
+            background-color: #ff5555;
+            color: white;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+        }
+        section {
+            display: none;
+        }
+        section.ativo {
+            display: block;
+        }
+        @media (max-width: 600px) {
+            form {
+                flex-direction: column;
+            }
+        }
+    </style>
+    </head>
+<body>
+    <header>
+        <img src="https://cdn-icons-png.flaticon.com/512/968/968837.png" alt="Logo EGAE">
+        <h1>EGABE</h1>
+    </header>
+</head>
+<body>
+    <header>
+        <h1>Sistema de Controle de Produtos</h1>
+    </header>
+
+    <div id="dataAtual"></div>
+    <div id="aviso"></div>
+
+    <nav>
+        <button onclick="mostrarPagina('cadastro')">Cadastro</button>
+        <button onclick="mostrarPagina('pedidos')">Pedidos</button>
+        <button onclick="mostrarPagina('relatorio')">Relatórios</button>
+    </nav>
+
+    <main>
+        <!-- Página de Cadastro -->
+        <section id="cadastro" class="ativo">
+            <h2>Cadastro de Produtos</h2>
+            <form id="formProduto">
+                <input type="text" id="nomeProduto" placeholder="Nome do Produto" required>
+                <input type="text" id="loteProduto" placeholder="Lote" required>
+                <input type="date" id="validadeProduto"placeholder="validade do produto" required>
+                <input type="number" id="quantidadeProduto" placeholder="Quantidade em estoque" min="1" required>
+                <button type="submit">Cadastrar Produto</button>
+            </form>
+
+            <h2>Lista de Produtos</h2>
+            <table id="tabelaProduto">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Lote</th>
+                        <th>Validade</th>
+                        <th>Quantidade</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <!-- Página de Pedidos -->
+        <section id="pedidos">
+            <h2>Registrar Pedido / Saída de Produto</h2>
+            <form id="formPedido">
+                <select id="produtoSelecionado" required></select>
+                <input type="number" id="qtdPedido" placeholder="Quantidade solicitada" min="1" required>
+                <button type="submit">Registrar Saída</button>
+            </form>
+
+            <h2>Histórico de Pedidos</h2>
+            <table id="tabelaPedidos">
+                <thead>
+                    <tr>
+                        <th>Produto</th>
+                        <th>Quantidade</th>
+                        <th>Data</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+
+        <!-- Página de Relatório -->
+        <section id="relatorio">
+            <h2>Relatório de Estoque</h2>
+            <table id="tabelaRelatorio">
+                <thead>
+                    <tr>
+                        <th>Nome</th>
+                        <th>Quantidade</th>
+                        <th>Lote</th>
+                        <th>Validade</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody></tbody>
+            </table>
+        </section>
+    </main>
+
+    <script>
+        // Variáveis principais
+        const dataAtualDiv = document.getElementById('dataAtual');
+        const aviso = document.getElementById('aviso');
+        const formProduto = document.getElementById('formProduto');
+        const tabelaProduto = document.getElementById('tabelaProduto').querySelector('tbody');
+        const formPedido = document.getElementById('formPedido');
+        const tabelaPedidos = document.getElementById('tabelaPedidos').querySelector('tbody');
+        const tabelaRelatorio = document.getElementById('tabelaRelatorio').querySelector('tbody');
+        const selectProduto = document.getElementById('produtoSelecionado');
+
+        let listaProdutos = [];
+        let pedidos = [];
+
+        // Atualiza data e hora em tempo real
+        function atualizarDataHora() {
+            const agora = new Date();
+            const data = agora.toLocaleDateString('pt-BR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+            const hora = agora.toLocaleTimeString('pt-BR');
+            dataAtualDiv.textContent = `📅 ${data} — ⏰ ${hora}`;
+        }
+        setInterval(atualizarDataHora, 1000);
+        atualizarDataHora();
+
+        // Trocar páginas
+        function mostrarPagina(id) {
+            document.querySelectorAll('section').forEach(sec => sec.classList.remove('ativo'));
+            document.getElementById(id).classList.add('ativo');
+
+            if (id === 'pedidos') atualizarSelect();
+            if (id === 'relatorio') atualizarRelatorio();
+        }
+
+        // Cadastrar produto
+        formProduto.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nome = document.getElementById('nomeProduto').value;
+            const lote = document.getElementById('loteProduto').value;
+            const validade = document.getElementById('validadeProduto').value;
+            const quantidade = parseInt(document.getElementById('quantidadeProduto').value);
+
+            listaProdutos.push({ nome, lote, validade, quantidade });
+            formProduto.reset();
+            atualizarTabela();
+        });
+
+        // Atualizar tabela de produtos
+        function atualizarTabela() {
+            tabelaProduto.innerHTML = '';
+            const hoje = new Date();
+            let produtosVencendo = [];
+
+            listaProdutos.forEach((p, i) => {
+                const validadeData = new Date(p.validade);
+                const diffDias = Math.ceil((validadeData - hoje) / (1000 * 60 * 60 * 24));
+                let status = '';
+                let classe = '';
+
+                if (diffDias < 0) {
+                    status = '❌ VENCIDO';
+                    classe = 'vencido';
+                } else if (diffDias <= 30) {
+                    status = '⚠️ Próximo do vencimento';
+                    classe = 'alerta';
+                    produtosVencendo.push(p.nome);
+                } else {
+                    status = '✅ Dentro da validade';
+                }
+
+                tabelaProduto.innerHTML += `
+                    <tr class="${classe}">
+                        <td>${p.nome}</td>
+                        <td>${p.lote}</td>
+                        <td>${p.validade}</td>
+                        <td>${p.quantidade}</td>
+                        <td>${status}</td>
+                        <td>
+                            <button onclick="editarProduto(${i})">Editar</button>
+                            <button onclick="excluirProduto(${i})">Excluir</button>
+                        </td>
+                    </tr>`;
+            });
+
+            if (produtosVencendo.length > 0) {
+                aviso.style.display = 'block';
+                aviso.innerText = `⚠️ Atenção: Produtos próximos do vencimento — ${produtosVencendo.join(', ')}`;
+            } else {
+                aviso.style.display = 'none';
+            }
+        }
+
+        // Editar produto
+        function editarProduto(i) {
+            const p = listaProdutos[i];
+            document.getElementById('nomeProduto').value = p.nome;
+            document.getElementById('loteProduto').value = p.lote;
+            document.getElementById('validadeProduto').value = p.validade;
+            document.getElementById('quantidadeProduto').value = p.quantidade;
+            listaProdutos.splice(i, 1);
+            atualizarTabela();
+        }
+
+        // Excluir produto
+        function excluirProduto(i) {
+            if (confirm("Deseja excluir este produto?")) {
+                listaProdutos.splice(i, 1);
+                atualizarTabela();
+            }
+        }
+
+        // Atualizar lista de produtos no select de pedidos
+        function atualizarSelect() {
+            selectProduto.innerHTML = '';
+            listaProdutos.forEach(p => {
+                selectProduto.innerHTML += `<option value="${p.nome}">${p.nome}</option>`;
+            });
+        }
+
+        // Registrar pedido (saída)
+        formPedido.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const nome = selectProduto.value;
+            const qtd = parseInt(document.getElementById('qtdPedido').value);
+            const produto = listaProdutos.find(p => p.nome === nome);
+
+            if (!produto || produto.quantidade < qtd) {
+                alert("Quantidade indisponível em estoque!");
+                return;
+            }
+
+            produto.quantidade -= qtd;
+            pedidos.push({
+                nome,
+                quantidade: qtd,
+                data: new Date().toLocaleString('pt-BR')
+            });
+
+            formPedido.reset();
+            atualizarTabela();
+            atualizarPedidos();
+        });
+
+        // Atualizar tabela de pedidos
+        function atualizarPedidos() {
+            tabelaPedidos.innerHTML = '';
+            pedidos.forEach(p => {
+                tabelaPedidos.innerHTML += `
+                    <tr>
+                        <td>${p.nome}</td>
+                        <td>${p.quantidade}</td>
+                        <td>${p.data}</td>
+                    </tr>`;
+            });
+        }
+
+        // Atualizar relatório
+        function atualizarRelatorio() {
+            tabelaRelatorio.innerHTML = '';
+            const hoje = new Date();
+            listaProdutos.forEach(p => {
+                const validade = new Date(p.validade);
+                const diff = Math.ceil((validade - hoje) / (1000 * 60 * 60 * 24));
+                let status = '';
+                if (diff < 0) status = '❌ VENCIDO';
+                else if (diff <= 30) status = '⚠️ Próximo do vencimento';
+                else status = '✅ Dentro da validade';
+
+                tabelaRelatorio.innerHTML += `
+                    <tr>
+                        <td>${p.nome}</td>
+                        <td>${p.quantidade}</td>
+                        <td>${p.lote}</td>
+                        <td>${p.validade}</td>
+                        <td>${status}</td>
+                    </tr>`;
+            });
+        }
+    </script>
+</body>
+</html>
